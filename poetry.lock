@@ -200,14 +200,14 @@ files = [
 
 [[package]]
 name = "cachetools"
-version = "7.3.3"
+version = "7.3.5"
 description = "Extensible memoizing collections and decorators"
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "cachetools-7.3.3-py3-none-any.whl", hash = "sha256:32305addec0581cae6d4f7952d01d078dbc521f922650eba395b9d25b7481843"},
-    {file = "cachetools-7.3.3.tar.gz", hash = "sha256:46e92905f580cb137c499b9ec6acd73d569c2c3542ddfeb286618685e55cb340"},
+    {file = "cachetools-7.3.5-py3-none-any.whl", hash = "sha256:a004ca6b06dd5580c14e5654bf62cf9ccd150d331d7e9fc049d4f2e5ed4ed1bf"},
+    {file = "cachetools-7.3.5.tar.gz", hash = "sha256:9007c4cc5355af447bf43df8154c1ab4ba411db5372711c9294825fc8ddfa35a"},
 ]
 
 [[package]]
@@ -4071,4 +4071,4 @@ cffi = ["cffi (>=1.17,<2.0) ; platform_python_implementation != \"PyPy\" and pyt
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.15"
-content-hash = "cc592e77ebe01666776d0121f84555d9eace57319ae62839fbd5eb351d71606e"
+content-hash = "3e50aaabe8982ea377981c2a68aad6cf55364a6ab03a672fe3068c5ee5fc0841"
