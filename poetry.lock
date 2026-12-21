@@ -725,32 +725,32 @@ standard-no-fastapi-cloud-cli = ["email-validator (>=2.0.0)", "fastapi-cli[stand
 
 [[package]]
 name = "fastapi-mail"
-version = "1.6.8"
+version = "1.6.9"
 description = "Simple lightweight mail library for FastApi"
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "fastapi_mail-1.6.8-py3-none-any.whl", hash = "sha256:b3b354770572e476a2bc6b482539855cdacb351d33bde44fc4c7057507ba3845"},
-    {file = "fastapi_mail-1.6.8.tar.gz", hash = "sha256:ba8a6e85ed494b7b578ddc9247592df9fd9006b6bc80ad29851d0820c9434270"},
+    {file = "fastapi_mail-1.6.9-py3-none-any.whl", hash = "sha256:f1188a57ded7345bebb6376469a721b86973ab0b47c2b88e207fc996975f92a8"},
+    {file = "fastapi_mail-1.6.9.tar.gz", hash = "sha256:bcff1a0e0ed8b00fe92ec9b298b3e053e140dfbd3b3915554a3e092657048be8"},
 ]
 
 [package.dependencies]
 aiosmtplib = ">=5.0.0"
 blinker = ">=1.9.0"
-cryptography = ">=50.0.0,<51.0.0"
+cryptography = ">=50.0.0,<52.0.0"
 email-validator = ">=2.3.0"
 httpx = ">=0.28.1"
 jinja2 = ">=3.1.6"
-pydantic = ">=2.12.5"
+pydantic = ">=2.13.5"
 pydantic-settings = ">=2.6.1,<3.0.0"
 regex = ">=2025.11.3"
-starlette = ">=1.0.0,<2.0.0"
+starlette = ">=1.7.0,<2.0.0"
 typing-extensions = ">=4.15.0"
 
 [package.extras]
 httpx = ["httpx"]
-redis = ["redis (>=7.4.0,<8.0.0)"]
+redis = ["redis (>=7.4.0,<9.0.0)"]
 
 [[package]]
 name = "filelock"
@@ -4071,4 +4071,4 @@ cffi = ["cffi (>=1.17,<2.0) ; platform_python_implementation != \"PyPy\" and pyt
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.15"
-content-hash = "1d4ed67c0186c2bcd5bb6611b7b27ee39e65bf8dd7aefd1ef77b5651a83f5d43"
+content-hash = "98a5da06241df45047799483b8f78e65bdac705fa985d28d939571c860b9cf4a"
