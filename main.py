@@ -3,25 +3,17 @@
 import asyncio
 import base64
 import io
-from tempfile import TemporaryDirectory
 
-import aiofiles
-import tensorflow as tf
 from fastapi import FastAPI, HTTPException, File, UploadFile, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
-from groq import Groq
 from python_minifier import minify
 
 from conf import settings
-from deps.agent import run_agent
 from deps.cache import code_cache, get_code_cache_key
 from deps.mail import send_email
 from deps.session import (
     Session,
-    AssistantSession,
     compile_sessions,
-    llm_tokens,
-    assistant_sessions,
 )
 from deps.sketch import (
     install_libraries,
@@ -29,8 +21,6 @@ from deps.sketch import (
     startup,
     setup_task_platformio_ini,
 )
-from deps.tfjs_loader import load_tfjs_model
-from deps.utils import binary_to_cpp_header
 from models import Sketch, PythonProgram, Messages, FeedbackMessage
 
 app = FastAPI(lifespan=startup)
@@ -42,7 +32,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-client = Groq(api_key=settings.groq_api_key)
 
 # Limit compiler concurrency to prevent overloading the vm
 semaphore = asyncio.Semaphore(settings.max_concurrent_tasks)
@@ -111,61 +100,6 @@ async def minify_python(program: PythonProgram, session_id: Session) -> PythonPr
             return program
     finally:
         compile_sessions[session_id] -= 1
-
-
-@app.post("/api/ai/generate")
-@app.post("/ai/generate")
-async def generate(messages: Messages, session_id: Session):
-    """Generate message"""
-    if llm_tokens[session_id] >= settings.max_llm_tokens:
-        raise HTTPException(429, {"detail": "Try again later"})
-
-    response = client.chat.completions.create(
-        messages=list(map(lambda e: e.dict(), messages.messages)),
-        model=settings.llm_model,
-    )
-    llm_tokens[session_id] += response.usage.total_tokens
-
-    return response.choices[0].message.content
-
-
-@app.post("/api/ml/convert")
-@app.post("/ml/convert")
-async def convert(
-    _session_id: Session,
-    model_json: UploadFile = File(..., alias="model.json"),
-    model_weights: UploadFile = File(..., alias="model.weights.bin"),
-):
-    """Converts a TFJS model to TFLite"""
-    with TemporaryDirectory() as directory:
-        async with aiofiles.open(f"{directory}/model.json", "wb") as f:
-            await f.write(await model_json.read())
-
-        async with aiofiles.open(f"{directory}/model.weights.bin", "wb") as f:
-            await f.write(await model_weights.read())
-
-        model = load_tfjs_model(
-            f"{directory}/model.json", f"{directory}/model.weights.bin"
-        )
-
-        converter = tf.lite.TFLiteConverter.from_keras_model(model)
-        converter.optimizations = [tf.lite.Optimize.DEFAULT]
-        converter.target_spec.supported_types = [tf.float32]
-
-        tflite_model = converter.convert()
-        return binary_to_cpp_header(tflite_model, "model_data")
-
-
-@app.websocket("/api/ai/help")
-@app.websocket("/ai/help")
-async def help_request(websocket: WebSocket, session_id: AssistantSession):
-    """Handle help request"""
-    assistant_sessions[session_id] += 1
-    await websocket.accept()
-    try:
-        await run_agent(websocket)
-    finally:
-        assistant_sessions[session_id] -= 1
 
 
 @app.post("/api/feedback")
