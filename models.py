@@ -33,19 +33,6 @@ class PythonProgram(BaseModel):
     filename: str = ""
 
 
-class Message(BaseModel):
-    """Model representing a message"""
-
-    role: str
-    content: str
-
-
-class Messages(BaseModel):
-    """Model representing a collection of messages"""
-
-    messages: list[Message]
-
-
 class FeedbackMessage(BaseModel):
     """Model representing a feedback message"""
 

@@ -4,7 +4,7 @@ import asyncio
 import base64
 import io
 
-from fastapi import FastAPI, HTTPException, File, UploadFile, WebSocket
+from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from python_minifier import minify
 
@@ -21,7 +21,7 @@ from deps.sketch import (
     startup,
     setup_task_platformio_ini,
 )
-from models import Sketch, PythonProgram, Messages, FeedbackMessage
+from models import Sketch, PythonProgram, FeedbackMessage
 
 app = FastAPI(lifespan=startup)
 app.add_middleware(
