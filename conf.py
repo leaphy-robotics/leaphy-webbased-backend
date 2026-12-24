@@ -48,7 +48,7 @@ class Settings(BaseSettings):
         "Adafruit ADS1X15@2.6.2",
         "TensorFlowLite_ESP32@1.0.0",
         "TeachableAudio@1.0.1",
-        "SD@1.3.0"
+        "SD@1.3.0",
     ]
 
     # Max number of concurrent compile tasks
