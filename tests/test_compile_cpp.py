@@ -79,25 +79,9 @@ def client():
 class TestLibraryValidation:
     """Tests for validating library names and URLs on /api/compile/cpp."""
 
-    @pytest.mark.parametrize(
-        "library",
-        [
-            "Servo",
-            "Adafruit NeoPixel",
-            "LiquidCrystal_I2C",
-            "DHT-sensor-library",
-            "Servo@1.2.1",
-            "FastLED@3.5.0",
-            "bblanchon/ArduinoJson",
-            "adafruit/Adafruit NeoPixel",
-            "bblanchon/ArduinoJson@6.21.3",
-            "adafruit/DHT sensor library@1.4.4",
-            "foo_bar.baz-123",
-            "author_name-1.0/lib_name-2.0@3.0.0-beta.1",
-        ],
-    )
-    def test_valid_library_names(self, client, mock_pio_subprocess, library):
-        """Valid library names should pass validation and invoke platformio pkg install."""
+    @pytest.mark.parametrize("library", settings.library_allowlist)
+    def test_allowlisted_libraries(self, client, mock_pio_subprocess, library):
+        """Allowlisted libraries should pass validation and invoke platformio pkg install."""
         payload = {
             "source_code": "void setup() {} void loop() {}",
             "board": "arduino:avr:uno",
@@ -123,8 +107,8 @@ class TestLibraryValidation:
         assert install_calls[0][6] == fqbn_to_board["arduino:avr:uno"]
 
     def test_multiple_valid_libraries(self, client, mock_pio_subprocess):
-        """Multiple valid libraries should all be installed."""
-        libs = ["Servo@1.2.1", "bblanchon/ArduinoJson@6.21.3", "Adafruit NeoPixel"]
+        """Multiple allowlisted libraries should all be installed."""
+        libs = settings.library_allowlist[:3]
         payload = {
             "source_code": "void setup() {} void loop() {}",
             "board": "arduino:avr:uno",
@@ -208,8 +192,7 @@ class TestLibraryValidation:
     @pytest.mark.parametrize(
         "allowed_url",
         [
-            "https://github.com/madhephaestus/ESP32Servo",
-            "https://github.com/madhephaestus/ESP32Servo/archive/refs/tags/1.2.1.zip",
+            "https://github.com/madhephaestus/ESP32Servo#3.0.7",
         ],
     )
     def test_allowlisted_url_library(self, client, mock_pio_subprocess, allowed_url):
@@ -237,12 +220,41 @@ class TestLibraryValidation:
         assert allowed_url in install_calls[0][4]
 
     @pytest.mark.parametrize(
+        "disallowed_library",
+        [
+            "Servo",
+            "Adafruit NeoPixel",
+            "bblanchon/ArduinoJson@6.21.3",
+        ],
+    )
+    def test_disallowed_library_name_rejected(
+        self, client, mock_pio_subprocess, disallowed_library
+    ):
+        """Well-formed but non-allowlisted libraries should not be installed."""
+        payload = {
+            "source_code": "void setup() {} void loop() {}",
+            "board": "arduino:avr:uno",
+            "libraries": [disallowed_library],
+        }
+
+        response = client.post("/api/compile/cpp", json=payload)
+        assert response.status_code == 422
+        assert (
+            "Only libraries from the allowlist can be installed"
+            in response.json()["detail"]
+        )
+        assert mock_pio_subprocess.call_count == 0
+
+    @pytest.mark.parametrize(
         "disallowed_url",
         [
             "https://github.com/attacker/malicious-lib",
             "http://attacker.com/payload.zip",
             "https://github.com/other-user/ESP32Servo",
             "https://gitlab.com/madhephaestus/ESP32Servo",
+            "https://github.com/madhephaestus/ESP32Servo",
+            "https://github.com/madhephaestus/ESP32Servo/archive/refs/tags/1.2.1.zip",
+            "https://github.com/madhephaestus/ESP32Servo/archive/deadbeef.zip",
         ],
     )
     def test_disallowed_url_library_rejected(
@@ -344,7 +356,7 @@ class TestCompileEndpointExecution:
         payload = {
             "source_code": "void setup() {} void loop() {}",
             "board": "arduino:avr:uno",
-            "libraries": ["Servo@1.2.1"],
+            "libraries": ["Servo@1.2.2"],
         }
 
         resp1 = client.post("/api/compile/cpp", json=payload)
@@ -362,7 +374,7 @@ class TestCompileEndpointExecution:
         payload = {
             "source_code": "void setup() {} void loop() {}",
             "board": "arduino:avr:nano",
-            "libraries": ["FastLED@3.5.0"],
+            "libraries": ["FastLED@3.10.3"],
         }
 
         response = client.post("/compile/cpp", json=payload)
