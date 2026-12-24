@@ -312,6 +312,35 @@ class TestLibraryValidation:
 class TestCompileEndpointExecution:
     """Tests for compilation flow and error handling with mocked PlatformIO."""
 
+    def test_pio_subprocesses_do_not_receive_mail_environment(
+        self, client, mock_pio_subprocess, monkeypatch
+    ):
+        """PlatformIO subprocesses should not inherit mail configuration."""
+        monkeypatch.setenv("MAIL_PASSWORD", "secret-password")
+        monkeypatch.setenv("MAIL_SERVER", "mail.example.com")
+        monkeypatch.setenv("PATH", "/test/path")
+        payload = {
+            "source_code": "void setup() {} void loop() {}",
+            "board": "arduino:avr:uno",
+            "libraries": ["Servo@1.2.2"],
+        }
+
+        response = client.post("/api/compile/cpp", json=payload)
+
+        assert response.status_code == 200
+        pio_calls = [
+            call
+            for call in mock_pio_subprocess.call_args_list
+            if call.args and call.args[0] == "platformio"
+        ]
+        assert len(pio_calls) == 2
+        for call in pio_calls:
+            env = call.kwargs["env"]
+            assert set(env) <= {"PATH", "HOME", "TMPDIR", "TEMP", "TMP"}
+            assert "MAIL_PASSWORD" not in env
+            assert "MAIL_SERVER" not in env
+            assert env["PATH"] == "/test/path"
+
     def test_unsupported_board_rejected(self, client, mock_pio_subprocess):
         """Unsupported board fqbn should return 422."""
         payload = {

@@ -31,6 +31,12 @@ fqbn_to_platform = {  # Mapping from fqbn to PlatformIO platform
 }
 
 
+def _platformio_env() -> dict[str, str]:
+    """Return the runtime environment needed by PlatformIO without app secrets."""
+    allowed_variables = ("PATH", "HOME", "TMPDIR", "TEMP", "TMP")
+    return {key: os.environ[key] for key in allowed_variables if key in os.environ}
+
+
 async def install_libraries(sketch: Sketch, task_num: int):
     """Install libraries for the given sketch"""
     if not sketch.board in fqbn_to_board:
@@ -58,6 +64,7 @@ async def install_libraries(sketch: Sketch, task_num: int):
             stderr=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
             cwd=f"{settings.platformio_data_dir}/{task_num}",
+            env=_platformio_env(),
         )
         stdout, stderr = await installer.communicate()
         if installer.returncode != 0:
@@ -85,6 +92,7 @@ async def compile_sketch(sketch: Sketch, task_num: int) -> dict[str, str]:
         stderr=asyncio.subprocess.PIPE,
         stdout=asyncio.subprocess.PIPE,
         cwd=f"{settings.platformio_data_dir}/{task_num}",
+        env=_platformio_env(),
     )
     stdout, stderr = await compiler.communicate()
     if compiler.returncode != 0:
@@ -146,6 +154,7 @@ async def setup_platformio() -> None:
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
         cwd=f"{settings.platformio_data_dir}/0",
+        env=_platformio_env(),
     )
     stdout, stderr = await install.communicate()
     logger.info(
