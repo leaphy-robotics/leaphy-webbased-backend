@@ -36,12 +36,12 @@ class PythonProgram(BaseModel):
 class FeedbackMessage(BaseModel):
     """Model representing a feedback message"""
 
-    name: str
-    email: str
-    message: str
-    robot: str
-    board: str | None = None
-    libraries: list[Library] | None = None
-    uploadLogs: str | None = None
-    sketch: str | None = None
-    platform: str | None = None
+    name: str = Field(max_length=100)
+    email: str = Field(max_length=254)
+    message: str = Field(max_length=10000)
+    robot: str = Field(max_length=100)
+    board: str | None = Field(default=None, max_length=100)
+    libraries: list[Library] | None = Field(default=None, max_length=50)
+    uploadLogs: str | None = Field(default=None, max_length=100000)
+    sketch: str | None = Field(default=None, max_length=100000)
+    platform: str | None = Field(default=None, max_length=100)
