@@ -1,6 +1,7 @@
 FROM python:3.12-slim
 
-RUN apt-get -y update && apt-get -y install dumb-init curl git && apt-get clean
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get -y update && apt-get -y upgrade && apt-get -y install dumb-init curl git && apt-get clean
 
 # Add a user to run the app
 RUN useradd -m -U -d /app arduino
